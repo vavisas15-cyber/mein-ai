@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<title>Mein AI</title>
+<style>
+  :root {
+    --bg: #f6f6f4;
+    --text: #2b2b2b;
+    --muted: #8a8a8a;
+    --accent: #b7e94b; /* olive green */
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    display: flex;
+    flex-direction: column;
+    height: 100vh;
+  }
+
+  header {
+    padding: 18px;
+    font-size: 22px;
+    font-weight: 500;
+  }
+
+  .chat {
+    flex: 1;
+    padding: 20px;
+    overflow-y: auto;
+  }
+
+  .msg {
+    margin-bottom: 14px;
+    max-width: 70%;
+    line-height: 1.4;
+  }
+
+  .user {
+    align-self: flex-end;
+    text-align: right;
+  }
+
+  .ai {
+    color: var(--text);
+  }
+
+  .muted {
+    color: var(--muted);
+  }
+
+  footer {
+    padding: 14px;
+    border-top: 1px solid #ddd;
+    display: flex;
+    gap: 10px;
+  }
+
+  input {
+    flex: 1;
+    padding: 12px;
+    font-size: 15px;
+    border: 1px solid #ccc;
+    border-radius: 6px;
+  }
+
+  button {
+    padding: 12px 16px;
+    font-size: 15px;
+    border: none;
+    background: var(--text);
+    color: white;
+    border-radius: 6px;
+    cursor: pointer;
+  }
+
+  /* Spinning triangle */
+  .spinner {
+    width: 0;
+    height: 0;
+    border-left: 10px solid transparent;
+    border-right: 10px solid transparent;
+    border-bottom: 18px solid var(--accent);
+    animation: spin 1.2s linear infinite;
+    margin-top: 4px;
+  }
+
+  @keyframes spin {
+    from { transform: rotate(0deg); }
+    to   { transform: rotate(360deg); }
+  }
+</style>
+</head>
+
+<body>
+<header>Mein △ I</header>
+
+<div class="chat" id="chat"></div>
+
+<footer>
+  <input id="input" placeholder="type something…" />
+  <button onclick="send()">Send</button>
+</footer>
+
+<script>
+const chat = document.getElementById("chat");
+const input = document.getElementById("input");
+
+function addMessage(text, cls) {
+  const div = document.createElement("div");
+  div.className = `msg ${cls}`;
+  div.innerText = text;
+  chat.appendChild(div);
+  chat.scrollTop = chat.scrollHeight;
+  return div;
+}
+
+function addSpinner() {
+  const div = document.createElement("div");
+  div.className = "msg ai";
+  const spin = document.createElement("div");
+  spin.className = "spinner";
+  div.appendChild(spin);
+  chat.appendChild(div);
+  chat.scrollTop = chat.scrollHeight;
+  return div;
+}
+
+async function send() {
+  const text = input.value.trim();
+  if (!text) return;
+
+  input.value = "";
+  addMessage(text, "user");
+
+  const spinner = addSpinner();
+
+  const res = await fetch("/talk", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ text })
+  });
+
+  const data = await res.json();
+  spinner.remove();
+  addMessage(data.reply, "ai");
+}
+
+input.addEventListener("keydown", e => {
+  if (e.key === "Enter") send();
+});
+</script>
+</body>
+</html>
